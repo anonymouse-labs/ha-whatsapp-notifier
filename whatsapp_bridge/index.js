@@ -5,7 +5,7 @@ import pino from "pino";
 import QRCode from "qrcode";
 import makeWASocket, {
   DisconnectReason,
-  fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   useMultiFileAuthState,
 } from "@whiskeysockets/baileys";
 import { buildContent, makeLimiter, quotedFromMe, reconnectDelay, shouldForward, toJid } from "./logic.js";
@@ -60,7 +60,8 @@ const allowSend = makeLimiter(20, 60_000); // max 20 messages per minute
 
 async function start() {
   const { state: auth, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
-  const { version } = await fetchLatestBaileysVersion();
+  // read the version from web.whatsapp.com: the one in Baileys' repo lags and WhatsApp rejects it with 405
+  const { version } = await fetchLatestWaWebVersion();
   sock = makeWASocket({ version, auth, logger: log, markOnlineOnConnect: false, syncFullHistory: false });
   sock.ev.on("creds.update", saveCreds);
 
