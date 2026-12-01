@@ -29,6 +29,9 @@ export function quotedFromMe({ ctx, sentIds, mine, isGroup, fromMe }) {
   return !isGroup && !fromMe; // private chat without a quoted sender, e.g. after a restart: the other person answers us
 }
 
+// exponential backoff for reconnects: hammering WhatsApp every few seconds risks a ban
+export const reconnectDelay = (attempt) => Math.min(5000 * 2 ** attempt, 300_000);
+
 // WhatsApp bans numbers that send floods, so cap runaway automations
 export function makeLimiter(max, windowMs, now = Date.now) {
   const times = [];

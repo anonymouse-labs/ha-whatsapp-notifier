@@ -8,7 +8,7 @@ import makeWASocket, {
   fetchLatestBaileysVersion,
   useMultiFileAuthState,
 } from "@whiskeysockets/baileys";
-import { buildContent, makeLimiter, quotedFromMe, shouldForward, toJid } from "./logic.js";
+import { buildContent, makeLimiter, quotedFromMe, reconnectDelay, shouldForward, toJid } from "./logic.js";
 
 const opts = (() => {
   try {
@@ -42,6 +42,7 @@ const state = { status: "connecting", pairing_code: null, error: null };
 let lastQr = null; // served at /qr as a scannable alternative to the pairing code
 let codeRequested = false; // WhatsApp resends qr every ~20s; a new code would invalidate the one being typed
 let sock = null;
+let failures = 0; // consecutive closes without an open connection, drives the reconnect backoff
 const sentIds = new Set(); // own sends echo back as fromMe; drop them
 
 const wss = new WebSocketServer({ noServer: true });
@@ -81,17 +82,19 @@ async function start() {
     }
     if (connection === "open") {
       lastQr = null;
+      failures = 0;
       setStatus("connected", { pairing_code: null });
     } else if (connection === "close") {
       codeRequested = false;
       const code = lastDisconnect?.error?.output?.statusCode;
+      say("connection closed", code ?? "-", lastDisconnect?.error?.message ?? "");
       if (code === DisconnectReason.loggedOut) {
         fs.rmSync(AUTH_DIR, { recursive: true, force: true });
         setStatus("logged_out");
       } else {
         setStatus("connecting");
       }
-      setTimeout(start, code === DisconnectReason.loggedOut ? 2000 : 5000);
+      setTimeout(start, code === DisconnectReason.loggedOut ? 2000 : reconnectDelay(failures++));
     }
   });
 

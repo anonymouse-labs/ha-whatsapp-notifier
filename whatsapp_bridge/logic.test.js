@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildContent, makeLimiter, quotedFromMe, shouldForward, toJid } from "./logic.js";
+import { buildContent, makeLimiter, quotedFromMe, reconnectDelay, shouldForward, toJid } from "./logic.js";
+
+test("reconnectDelay doubles from 5 s and caps at 5 min", () => {
+  assert.deepEqual([0, 1, 2, 3].map(reconnectDelay), [5000, 10000, 20000, 40000]);
+  assert.equal(reconnectDelay(10), 300_000);
+});
 
 test("toJid accepts numbers, @c.us ids and groups", () => {
   assert.equal(toJid("+31 6 12345678"), "31612345678@s.whatsapp.net");
