@@ -1,4 +1,4 @@
-import { jidNormalizedUser } from "@whiskeysockets/baileys";
+import { jidNormalizedUser, normalizeMessageContent } from "@whiskeysockets/baileys";
 
 export function toJid(chatId) {
   const id = String(chatId).trim().replace(/@c\.us$/, "@s.whatsapp.net"); // legacy @c.us format
@@ -16,6 +16,26 @@ export function buildContent({ message, image }) {
   const buf = Buffer.from(String(image), "base64");
   if (!buf.length || buf.length > MAX_IMAGE_BYTES) throw new Error("image must be between 1 byte and 5 MB");
   return { image: buf, caption: String(message ?? "") };
+}
+
+const MEDIA_TYPES = {
+  imageMessage: "image",
+  videoMessage: "video",
+  audioMessage: "audio",
+  documentMessage: "document",
+  stickerMessage: "sticker",
+};
+
+// incoming message -> { text, message_type, ctx }, or null when there is nothing to forward.
+// Media without caption gets a placeholder like "[image]" so automations can see a reply arrived.
+export function describeMessage(message) {
+  const msg = normalizeMessageContent(message);
+  const text = msg?.conversation ?? msg?.extendedTextMessage?.text;
+  if (text) return { text, message_type: "text", ctx: msg.extendedTextMessage?.contextInfo };
+  const key = Object.keys(MEDIA_TYPES).find((k) => msg?.[k]);
+  if (!key) return null;
+  const message_type = MEDIA_TYPES[key];
+  return { text: msg[key].caption || `[${message_type}]`, message_type, ctx: msg[key].contextInfo };
 }
 
 // privacy: only chats the user added in HA reach HA

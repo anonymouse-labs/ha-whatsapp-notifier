@@ -98,7 +98,7 @@ Elke chat wordt een eigen apparaat met:
 |---|---|
 | Bericht (`notify`) | Verstuurt naar deze chat. |
 | Testbericht versturen (`button`) | Verstuurt een testbericht naar deze chat. |
-| Laatste bericht (`sensor`) | De state is de tekst van het laatst ontvangen bericht in deze chat (max. 255 tekens). Attributen: `text`, `sender`, `chat_id`, `from_me`, `is_group`, `id`, `quoted_message_id`, `quoted_text`, `quoted_from_me`. |
+| Laatste bericht (`sensor`) | De state is de tekst van het laatst ontvangen bericht in deze chat (max. 255 tekens). Media zonder bijschrift geeft een plaatsaanduiding als `[image]`; `message_type` is `text`, `image`, `video`, `audio`, `document` of `sticker`. Attributen: `text`, `message_type`, `sender`, `chat_id`, `from_me`, `is_group`, `id`, `quoted_message_id`, `quoted_text`, `quoted_from_me`. |
 
 Gebruik *⋮ > Opnieuw configureren* bij de chat om hem te wijzigen, of verwijder hem om het apparaat te verwijderen. **Inkomende berichten worden alleen doorgegeven van chats die je hebt toegevoegd** (privacy: al het andere wordt in de bridge weggegooid).
 
@@ -369,7 +369,7 @@ Each chat becomes its own device with:
 |---|---|
 | Message (`notify`) | Sends to this chat. |
 | Send test message (`button`) | Sends a test message to this chat. |
-| Last message (`sensor`) | State is the text of the last message received in this chat (max 255 characters). Attributes: `text`, `sender`, `chat_id`, `from_me`, `is_group`, `id`, `quoted_message_id`, `quoted_text`, `quoted_from_me`. |
+| Last message (`sensor`) | State is the text of the last message received in this chat (max 255 characters). Media without a caption gives a placeholder such as `[image]`; `message_type` is `text`, `image`, `video`, `audio`, `document` or `sticker`. Attributes: `text`, `message_type`, `sender`, `chat_id`, `from_me`, `is_group`, `id`, `quoted_message_id`, `quoted_text`, `quoted_from_me`. |
 
 Use *⋮ > Reconfigure* on the chat to edit it, or delete it to remove the device. **Incoming messages are only passed on from chats you added** (privacy: everything else is dropped in the bridge).
 

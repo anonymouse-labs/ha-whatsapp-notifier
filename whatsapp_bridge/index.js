@@ -8,7 +8,7 @@ import makeWASocket, {
   fetchLatestWaWebVersion,
   useMultiFileAuthState,
 } from "@whiskeysockets/baileys";
-import { buildContent, makeLimiter, quotedFromMe, reconnectDelay, shouldForward, toJid } from "./logic.js";
+import { buildContent, describeMessage, makeLimiter, quotedFromMe, reconnectDelay, shouldForward, toJid } from "./logic.js";
 
 const opts = (() => {
   try {
@@ -104,10 +104,9 @@ async function start() {
     for (const m of messages) {
       if (!m.message || m.key.remoteJid === "status@broadcast") continue;
       if (m.key.fromMe && sentIds.has(m.key.id)) continue;
-      const msg = m.message;
-      const text = msg.conversation ?? msg.extendedTextMessage?.text ?? "";
-      if (!text) continue;
-      const ctx = msg.extendedTextMessage?.contextInfo;
+      const content = describeMessage(m.message);
+      if (!content) continue;
+      const { text, message_type, ctx } = content;
       const ids = [m.key.remoteJid, m.key.remoteJidAlt].filter(Boolean);
       if (!shouldForward(FORWARD, ids)) continue;
       say("forwarding message from", ids.join(" / "), m.key.fromMe ? "(from me)" : "");
@@ -121,6 +120,7 @@ async function start() {
         sender: m.key.participantAlt ?? m.key.participant ?? m.key.remoteJidAlt ?? m.key.remoteJid,
         from_me: !!m.key.fromMe,
         text,
+        message_type,
         quoted_message_id: ctx?.stanzaId ?? null,
         quoted_text: ctx?.quotedMessage?.conversation ?? ctx?.quotedMessage?.extendedTextMessage?.text ?? null,
         quoted_from_me: quotedFromMe({

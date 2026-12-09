@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildContent, makeLimiter, quotedFromMe, reconnectDelay, shouldForward, toJid } from "./logic.js";
+import { buildContent, describeMessage, makeLimiter, quotedFromMe, reconnectDelay, shouldForward, toJid } from "./logic.js";
 
 test("reconnectDelay doubles from 5 s and caps at 5 min", () => {
   assert.deepEqual([0, 1, 2, 3].map(reconnectDelay), [5000, 10000, 20000, 40000]);
@@ -48,4 +48,13 @@ test("limiter blocks the 3rd message in a window and recovers", () => {
   assert.deepEqual([allow(), allow(), allow()], [true, true, false]);
   now = 1001;
   assert.equal(allow(), true);
+});
+
+test("describeMessage: text, captioned media, bare media, unsupported", () => {
+  assert.deepEqual(describeMessage({ conversation: "hoi" }), { text: "hoi", message_type: "text", ctx: undefined });
+  assert.equal(describeMessage({ imageMessage: { caption: "vergunning" } }).text, "vergunning");
+  assert.deepEqual(describeMessage({ imageMessage: {} }), { text: "[image]", message_type: "image", ctx: undefined });
+  assert.equal(describeMessage({ audioMessage: {} }).message_type, "audio");
+  assert.equal(describeMessage({ viewOnceMessage: { message: { imageMessage: {} } } }).message_type, "image");
+  assert.equal(describeMessage({ reactionMessage: {} }), null);
 });
