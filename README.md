@@ -16,10 +16,15 @@ Stuur WhatsApp-berichten vanuit Home Assistant naar een persoon of groep, en rea
 
 **Waarom deze integratie?**
 
-- 👥 **Stuur naar WhatsApp-groepen**, niet alleen naar personen, met opmaak en afbeeldingen.
-- 💬 **Antwoord via WhatsApp en laat Home Assistant handelen.** Een antwoord ("ja", "klaar") start een automatisering, bijvoorbeeld een herinnering stoppen of een schakelaar omzetten. Je kunt zelfs koppelen aan één specifiek bericht.
-- 🔒 **Zelf gehost.** Geen externe server, geen abonnement.
-- 🧩 **Eén apparaat per chat**, met eigen notify-entiteit en sensor voor het laatste bericht.
+Gebouwd voor één taak: meldingen sturen naar je eigen chats en een antwoord betrouwbaar terugkrijgen. Het is bewust geen compleet WhatsApp-platform.
+
+- 🧩 **Eén apparaat per chat.** Elke persoon of groep is een eigen apparaat met notify-entiteit, testknop en sensor "Laatste bericht". Je kiest een chat in de interface, zonder telefoonnummers of groeps-ID's in je YAML.
+- 🎯 **Antwoord op één specifiek bericht.** `send_message` geeft het `message_id` terug en een antwoord bevat `quoted_message_id`. Zo hoort "ja" bij precies jouw vraag, ook als er daarna andere berichten in de groep staan. Met *Alleen antwoorden op berichten van deze bridge* negeert de sensor al het andere.
+- ⚡ **Een antwoord start alles in Home Assistant.** Elk antwoord is een event en een sensorwijziging, dus je kunt automatiseringen, scripts, scènes en schakelaars laten starten door een appje, bijvoorbeeld "film" voor filmavond of "klaar" om een herinnering te stoppen. Zie het [voorbeeld](#antwoord-start-acties).
+- 🔒 **Privacy standaard.** Inkomende berichten worden alleen doorgegeven van chats die je zelf toevoegt. De rest wordt in de bridge weggegooid, voordat het Home Assistant bereikt.
+- 🛟 **Beveiligd tegen ongelukken.** Maximaal 20 berichten per minuut tegen een op hol geslagen automatisering, een verplichte `api_token`, en afbeeldingen alleen uit mappen die Home Assistant toestaat (max. 5 MB).
+- 🪶 **Klein en overzichtelijk.** Versturen, ontvangen en afbeeldingen, met groepen en opmaak. Geen moderatie, bots of koppelingen met andere diensten: minder dat kan breken en een kleiner aanvalsoppervlak voor je WhatsApp-sessie.
+- 🏠 **Zelf gehost.** Geen externe server, geen abonnement.
 
 Het bestaat uit twee delen:
 
@@ -184,6 +189,44 @@ actions:
     target: { entity_id: input_boolean.containers_buiten }
 ```
 
+#### Antwoord start acties
+
+Elk antwoord op een bericht van de bridge start via het event een automatisering. Daarmee start je alles wat Home Assistant kan: een script, scène, schakelaar of andere automatisering. Voorbeeld: een antwoord kiest de actie, en de bridge bevestigt in dezelfde chat:
+
+```yaml
+alias: WhatsApp-antwoord start acties
+description: Antwoorden op een bericht van de bridge starten acties.
+triggers:
+  - trigger: event
+    event_type: whatsapp_notifier_message_received
+conditions:
+  # alleen antwoorden op berichten van de bridge
+  - condition: template
+    value_template: "{{ trigger.event.data.quoted_from_me }}"
+actions:
+  - variables:
+      antwoord: "{{ trigger.event.data.text | lower | trim }}"
+  - choose:
+      - conditions: "{{ antwoord == 'film' }}"
+        sequence:
+          - action: scene.turn_on
+            target: { entity_id: scene.filmavond }
+      - conditions: "{{ antwoord == 'klaar' }}"
+        sequence:
+          - action: script.turn_on
+            target: { entity_id: script.herinnering_stoppen }
+      - conditions: "{{ antwoord in ['licht uit', 'nacht'] }}"
+        sequence:
+          - action: light.turn_off
+            target: { area_id: woonkamer }
+  - action: whatsapp_notifier.send_message
+    data:
+      chat_id: "{{ trigger.event.data.chat_id }}"
+      message: "✅ Gedaan: _{{ antwoord }}_"
+```
+
+Pas de entiteiten aan naar die van jou. Wil je dat een antwoord bij één exact bericht hoort, vergelijk dan `trigger.event.data.quoted_message_id` met een bewaard `message_id`, zoals in het vorige voorbeeld.
+
 #### Tips voor automatiseringen op de sensor
 
 - Stuurt iemand twee keer dezelfde tekst ("ja", "ja"), dan verandert de **state** van de sensor niet, alleen het attribuut `id`. Een state-trigger met `to:` gaat dan maar één keer af. Trigger op *elke* wijziging van de sensor (zonder `to:`), of gebruik het event zoals hierboven.
@@ -287,10 +330,15 @@ Send WhatsApp messages from Home Assistant to a person or a group, and react to 
 
 **Why this integration?**
 
-- 👥 **Send to WhatsApp groups**, not just to people, with formatting and images.
-- 💬 **Reply in WhatsApp and let Home Assistant act on it.** A reply ("yes", "done") starts an automation, for example stopping a reminder or flipping a switch. You can even tie a reply to one specific message.
-- 🔒 **Self-hosted.** No external server, no subscription.
-- 🧩 **One device per chat**, with its own notify entity and last-message sensor.
+Built for one job: send notifications to your own chats and reliably get a reply back. It is deliberately not a full WhatsApp platform.
+
+- 🧩 **One device per chat.** Each person or group is its own device with a notify entity, a test button and a "Last message" sensor. You pick a chat in the UI, with no phone numbers or group IDs in your YAML.
+- 🎯 **Reply to one specific message.** `send_message` returns the `message_id` and a reply carries `quoted_message_id`. So "yes" belongs to exactly your question, even if other messages follow in the group. With *Only replies to messages sent by this bridge* the sensor ignores everything else.
+- ⚡ **A reply starts anything in Home Assistant.** Every reply is an event and a sensor change, so a message can start automations, scripts, scenes and switches, for example "movie" for movie night or "done" to stop a reminder. See the [example](#a-reply-starts-actions).
+- 🔒 **Private by default.** Incoming messages are only passed on from chats you add yourself. Everything else is dropped in the bridge, before it reaches Home Assistant.
+- 🛟 **Protected against accidents.** At most 20 messages per minute against a runaway automation, a mandatory `api_token`, and images only from folders Home Assistant allows (max 5 MB).
+- 🪶 **Small and easy to follow.** Send, receive and images, with groups and formatting. No moderation, bots or links to other services: less that can break and a smaller attack surface for your WhatsApp session.
+- 🏠 **Self-hosted.** No external server, no subscription.
 
 It has two parts:
 
@@ -454,6 +502,44 @@ actions:
   - action: input_boolean.turn_on
     target: { entity_id: input_boolean.bins_outside }
 ```
+
+#### A reply starts actions
+
+Every reply to a bridge message fires an automation through the event. That can start anything Home Assistant can do: a script, scene, switch or another automation. Example: a reply picks the action, and the bridge confirms in the same chat:
+
+```yaml
+alias: WhatsApp reply starts actions
+description: Replies to a bridge message start actions.
+triggers:
+  - trigger: event
+    event_type: whatsapp_notifier_message_received
+conditions:
+  # only replies to messages sent by the bridge
+  - condition: template
+    value_template: "{{ trigger.event.data.quoted_from_me }}"
+actions:
+  - variables:
+      answer: "{{ trigger.event.data.text | lower | trim }}"
+  - choose:
+      - conditions: "{{ answer == 'movie' }}"
+        sequence:
+          - action: scene.turn_on
+            target: { entity_id: scene.movie_night }
+      - conditions: "{{ answer == 'done' }}"
+        sequence:
+          - action: script.turn_on
+            target: { entity_id: script.stop_reminder }
+      - conditions: "{{ answer in ['lights off', 'night'] }}"
+        sequence:
+          - action: light.turn_off
+            target: { area_id: living_room }
+  - action: whatsapp_notifier.send_message
+    data:
+      chat_id: "{{ trigger.event.data.chat_id }}"
+      message: "✅ Done: _{{ answer }}_"
+```
+
+Change the entities to your own. To tie a reply to one exact message, compare `trigger.event.data.quoted_message_id` with a stored `message_id`, as in the previous example.
 
 #### Notes for automations on the sensor
 
