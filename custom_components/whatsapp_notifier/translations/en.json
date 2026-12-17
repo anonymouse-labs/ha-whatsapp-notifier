@@ -8,15 +8,32 @@
           "port": "Port",
           "token": "API token",
           "default_chat_id": "Default chat ID"
+        },
+        "data_description": {
+          "host": "IP address of the machine that runs the bridge, for example the IP of Home Assistant when you use the app. Avoid .local names: they need mDNS, which does not work in every network."
+        }
+      },
+      "reconfigure": {
+        "title": "WhatsApp bridge",
+        "data": {
+          "host": "Bridge host",
+          "port": "Port",
+          "token": "API token"
+        },
+        "data_description": {
+          "host": "IP address of the machine that runs the bridge, for example the IP of Home Assistant when you use the app. Avoid .local names: they need mDNS, which does not work in every network.",
+          "token": "Leave empty to keep the current token"
         }
       }
     },
     "error": {
       "cannot_connect": "Cannot reach the bridge",
-      "invalid_auth": "Invalid API token"
+      "invalid_auth": "Invalid API token",
+      "cannot_resolve": "Cannot resolve the host name. Use an IP address."
     },
     "abort": {
-      "already_configured": "Already configured"
+      "already_configured": "Already configured",
+      "reconfigure_successful": "Saved"
     }
   },
   "options": {
@@ -116,6 +133,14 @@
         "already_configured": "This chat is already added",
         "reconfigure_successful": "Saved"
       }
+    }
+  },
+  "exceptions": {
+    "cannot_resolve": {
+      "message": "Cannot resolve WhatsApp bridge host {host}. Use its IP address: Settings > Devices & services > WhatsApp Notifier > Reconfigure."
+    },
+    "invalid_response": {
+      "message": "The WhatsApp bridge sent an invalid response"
     }
   }
 }

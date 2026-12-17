@@ -8,15 +8,32 @@
           "port": "Poort",
           "token": "API-token",
           "default_chat_id": "Standaard chat-ID"
+        },
+        "data_description": {
+          "host": "IP-adres van de machine waarop de bridge draait, bijvoorbeeld het IP van Home Assistant als je de app gebruikt. Vermijd .local-namen: die hebben mDNS nodig en dat werkt niet in elk netwerk."
+        }
+      },
+      "reconfigure": {
+        "title": "WhatsApp-bridge",
+        "data": {
+          "host": "Bridge-host",
+          "port": "Poort",
+          "token": "API-token"
+        },
+        "data_description": {
+          "host": "IP-adres van de machine waarop de bridge draait, bijvoorbeeld het IP van Home Assistant als je de app gebruikt. Vermijd .local-namen: die hebben mDNS nodig en dat werkt niet in elk netwerk.",
+          "token": "Laat leeg om het huidige token te houden"
         }
       }
     },
     "error": {
       "cannot_connect": "Kan de bridge niet bereiken",
-      "invalid_auth": "Ongeldig API-token"
+      "invalid_auth": "Ongeldig API-token",
+      "cannot_resolve": "Kan de hostnaam niet opzoeken. Gebruik een IP-adres."
     },
     "abort": {
-      "already_configured": "Al geconfigureerd"
+      "already_configured": "Al geconfigureerd",
+      "reconfigure_successful": "Opgeslagen"
     }
   },
   "options": {
@@ -116,6 +133,14 @@
         "already_configured": "Deze chat is al toegevoegd",
         "reconfigure_successful": "Opgeslagen"
       }
+    }
+  },
+  "exceptions": {
+    "cannot_resolve": {
+      "message": "Kan de host {host} van de WhatsApp-bridge niet opzoeken. Gebruik het IP-adres: Instellingen > Apparaten en services > WhatsApp Notifier > Opnieuw configureren."
+    },
+    "invalid_response": {
+      "message": "De WhatsApp-bridge gaf een ongeldig antwoord"
     }
   }
 }

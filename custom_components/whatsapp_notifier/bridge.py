@@ -5,7 +5,7 @@ import asyncio
 import base64
 import logging
 
-from aiohttp import ClientError, ClientSession, ClientTimeout, WSMsgType
+from aiohttp import ClientConnectorDNSError, ClientError, ClientSession, ClientTimeout, WSMsgType
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -20,6 +20,7 @@ class Bridge:
     def __init__(self, hass: HomeAssistant, session: ClientSession, host: str, port: int, token: str) -> None:
         self.hass = hass
         self.session = session
+        self.host = host
         self.base = f"http://{host}:{port}"
         self.headers = {"Authorization": f"Bearer {token}"} if token else {}
         self.status = "bridge_unreachable"
@@ -41,12 +42,22 @@ class Bridge:
             body["image"] = base64.b64encode(image).decode()
         try:
             async with self.session.post(self.base + "/send", json=body, headers=self.headers, timeout=ClientTimeout(total=20)) as r:
-                data = await r.json()
-                if r.status >= 400:
-                    raise HomeAssistantError(f"WhatsApp send failed: {data.get('error', r.status)}")
-                return data["id"]
+                data = await r.json(content_type=None)
+        except ClientConnectorDNSError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="cannot_resolve", translation_placeholders={"host": self.host}
+            ) from err
         except (ClientError, asyncio.TimeoutError) as err:
             raise HomeAssistantError(f"WhatsApp bridge unreachable: {err}") from err
+        except ValueError as err:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="invalid_response") from err
+        if not isinstance(data, dict):
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="invalid_response")
+        if r.status >= 400:
+            raise HomeAssistantError(f"WhatsApp send failed: {data.get('error', r.status)}")
+        if "id" not in data:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="invalid_response")
+        return data["id"]
 
     def start(self) -> None:
         self._task = self.hass.async_create_background_task(self._listen(), f"{DOMAIN}_ws")

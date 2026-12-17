@@ -72,7 +72,7 @@ Alternatief: vul je nummer in bij `pairing_phone` (internationaal, alleen cijfer
 #### 3. Integratie
 
 1. Installeer via HACS: ⋮ > Aangepaste repositories > de URL van deze repo, categorie *Integratie*. Herstart HA. (Of kopieer `custom_components/whatsapp_notifier` naar je config-map.)
-2. Instellingen > Apparaten en services > Integratie toevoegen > **WhatsApp Notifier**: host `homeassistant.local` (of het HA-adres), poort `8099`, je `api_token` en eventueel een **standaard chat-ID**. Wijzig de standaard later met de knop *Configureren* van de integratie.
+2. Instellingen > Apparaten en services > Integratie toevoegen > **WhatsApp Notifier**: host = het IP-adres van je HA-server (of van de machine waarop de bridge draait), poort `8099`, je `api_token` en eventueel een **standaard chat-ID**. Gebruik geen `homeassistant.local`: die naam heeft mDNS nodig en dat valt in sommige netwerken weg, waarna meldingen mislukken. Wijzig de standaard later met de knop *Configureren* van de integratie, en host, poort of token met *Opnieuw configureren*.
 
 Geen apps (HA Container/Core)? Draai de bridge ergens anders: `cd whatsapp_bridge && npm ci && API_TOKEN=secret node index.js` en open daarna `/qr` zoals hierboven. Optionele omgevingsvariabelen: `PORT`, `PAIRING_PHONE`, `AUTH_DIR`.
 
@@ -386,7 +386,7 @@ Alternative: put your number in `pairing_phone` (international, digits only, e.g
 #### 3. Integration
 
 1. Install via HACS: ⋮ > Custom repositories > this repo's URL, category *Integration*. Restart HA. (Or copy `custom_components/whatsapp_notifier` into your config folder.)
-2. Settings > Devices > Add integration > **WhatsApp Notifier**: host `homeassistant.local` (or the HA address), port `8099`, your `api_token` and optionally a **default chat ID**. Change the default later with the integration's *Configure* button.
+2. Settings > Devices > Add integration > **WhatsApp Notifier**: host = the IP address of your HA server (or of the machine that runs the bridge), port `8099`, your `api_token` and optionally a **default chat ID**. Do not use `homeassistant.local`: that name needs mDNS, which drops out in some networks, and then notifications fail. Change the default later with the integration's *Configure* button, and host, port or token with *Reconfigure*.
 
 No apps (HA Container/Core)? Run the bridge anywhere: `cd whatsapp_bridge && npm ci && API_TOKEN=secret node index.js`, then open `/qr` as above. Optional env vars: `PORT`, `PAIRING_PHONE`, `AUTH_DIR`.
 
