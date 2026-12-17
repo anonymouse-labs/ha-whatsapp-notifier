@@ -12,9 +12,16 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from yarl import URL
 
 from .chat_id import normalize
 from .const import CONF_CHAT_ID, CONF_DEFAULT_CHAT, CONF_ONLY_REPLIES, CONF_TOKEN, DOMAIN, SUBENTRY_CHAT
+
+
+def _clean_host(value: str) -> str:
+    """Keep only the host of a pasted URL such as https://example.org:8099/ (the port field stays leading)."""
+    value = value.strip()
+    return URL(value if "://" in value else f"http://{value}").host or value
 
 
 class WhatsAppConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -48,6 +55,7 @@ class WhatsAppConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input=None):
         errors = {}
         if user_input:
+            user_input = {**user_input, CONF_HOST: _clean_host(user_input[CONF_HOST])}
             if error := await self._probe(user_input):
                 errors["base"] = error
             else:
@@ -78,7 +86,11 @@ class WhatsAppConfigFlow(ConfigFlow, domain=DOMAIN):
         errors = {}
         if user_input:
             # an empty token field keeps the stored token, so it is never shown in the form
-            data = {**user_input, CONF_TOKEN: user_input.get(CONF_TOKEN) or entry.data.get(CONF_TOKEN, "")}
+            data = {
+                **user_input,
+                CONF_HOST: _clean_host(user_input[CONF_HOST]),
+                CONF_TOKEN: user_input.get(CONF_TOKEN) or entry.data.get(CONF_TOKEN, ""),
+            }
             if error := await self._probe(data):
                 errors["base"] = error
             else:
